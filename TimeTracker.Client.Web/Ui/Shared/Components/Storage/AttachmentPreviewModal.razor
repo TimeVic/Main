@@ -1,0 +1,192 @@
+@using TimeTracker.Api.Shared.Dto.Entity
+@using TimeTracker.Client.Core.Core.Helpers
+
+@inherits BaseReactiveComponent
+
+@if (CurrentAttachment != null)
+{
+    <div
+        class="flex min-h-0 flex-1 flex-col outline-none"
+        tabindex="-1"
+        @ref="_modalRoot"
+        @onkeydown="@HandleKeyDown">
+        <AppModalHeader
+            Class="shrink-0">
+            <div
+                class="flex min-w-0 items-center gap-2.5">
+                <h2
+                    class="truncate text-base font-semibold leading-6 text-slate-900"
+                    title="@CurrentAttachment.Name">
+                    @CurrentAttachment.Name
+                </h2>
+                @if (HasMultipleFiles)
+                {
+                    <span
+                        class="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                        @($"{_currentIndex + 1} / {Files.Count}")
+                    </span>
+                }
+            </div>
+        </AppModalHeader>
+
+        <AppModalBody
+            Class="flex flex-col">
+            <div
+                class="relative flex min-h-[20rem] flex-1 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50 p-4 sm:min-h-[26rem] sm:p-6">
+                @if (HasMultipleFiles)
+                {
+                    <button
+                        type="button"
+                        class="absolute left-3 top-1/2 z-20 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-sm transition hover:bg-white hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 disabled:cursor-not-allowed disabled:opacity-40"
+                        title="@DashboardLocalizer["AttachmentPreviewModal_Previous"]"
+                        aria-label="@DashboardLocalizer["AttachmentPreviewModal_Previous"]"
+                        disabled="@(!HasPrevious)"
+                        @onclick="@OnPreviousClick">
+                        <i
+                            class="fa-solid fa-chevron-left text-sm">
+                        </i>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="absolute right-3 top-1/2 z-20 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-sm transition hover:bg-white hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 disabled:cursor-not-allowed disabled:opacity-40"
+                        title="@DashboardLocalizer["AttachmentPreviewModal_Next"]"
+                        aria-label="@DashboardLocalizer["AttachmentPreviewModal_Next"]"
+                        disabled="@(!HasNext)"
+                        @onclick="@OnNextClick">
+                        <i
+                            class="fa-solid fa-chevron-right text-sm">
+                        </i>
+                    </button>
+                }
+
+                @if (IsCurrentImage)
+                {
+                    @if (_isImageLoading)
+                    {
+                        <div
+                            class="absolute inset-0 z-10 flex items-center justify-center bg-slate-50/75">
+                            <AppSpinner
+                                Size="ComponentSize.Medium" />
+                        </div>
+                    }
+
+                    @if (_hasImageLoadError)
+                    {
+                        <div
+                            class="flex flex-col items-center justify-center gap-3 px-12 text-center">
+                            <div
+                                class="flex h-16 w-16 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-400">
+                                <i
+                                    class="fa-regular fa-image text-2xl">
+                                </i>
+                            </div>
+                            <p
+                                class="text-sm text-slate-500">
+                                @DashboardLocalizer["AttachmentPreviewModal_ImageLoadError"]
+                            </p>
+                        </div>
+                    }
+                    else
+                    {
+                        <img
+                            @key="CurrentAttachment.Id"
+                            src="@GetAttachmentUrl(CurrentAttachment)"
+                            alt="@CurrentAttachment.Name"
+                            class="@(_isImageLoading ? "max-h-[65vh] max-w-full rounded-lg object-contain opacity-0 transition-opacity duration-150" : "max-h-[65vh] max-w-full rounded-lg object-contain opacity-100 transition-opacity duration-150")"
+                            @onload="@OnImageLoaded"
+                            @onerror="@OnImageError" />
+                    }
+                }
+                else
+                {
+                    <div
+                        class="flex flex-col items-center justify-center gap-3 px-12 text-center">
+                        <div
+                            class="flex h-28 w-24 items-center justify-center rounded-2xl border border-slate-300 bg-white text-lg font-semibold uppercase tracking-wide text-slate-600 shadow-xs">
+                            @StoredFileHelper.GetExtensionLabel(CurrentAttachment)
+                        </div>
+                        <p
+                            class="max-w-md break-all text-sm font-medium text-slate-800">
+                            @CurrentAttachment.Name
+                        </p>
+                        <p
+                            class="text-xs text-slate-500">
+                            @DashboardLocalizer["AttachmentPreviewModal_NoPreviewAvailable"]
+                        </p>
+                    </div>
+                }
+            </div>
+        </AppModalBody>
+
+        <AppModalFooter
+            Class="flex-wrap">
+            @if (IsCurrentImage)
+            {
+                <AppButton
+                    Color="ComponentColor.Primary"
+                    Variant="ButtonVariant.Flat"
+                    Size="ComponentSize.Small"
+                    IsLoading="@_isCopying"
+                    OnClick="@OnCopyImage">
+                    <StartContent>
+                        <i
+                            class="fa-regular fa-copy">
+                        </i>
+                    </StartContent>
+                    <ChildContent>
+                        @DashboardLocalizer["AttachmentPreviewModal_CopyImage"]
+                    </ChildContent>
+                </AppButton>
+
+                <a
+                    href="@GetAttachmentDownloadUrl(CurrentAttachment)"
+                    download="@CurrentAttachment.OriginalFileName"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/50">
+                    <i
+                        class="fa-solid fa-download">
+                    </i>
+                    @DashboardLocalizer["AttachmentPreviewModal_Download"]
+                </a>
+
+                <a
+                    href="@GetAttachmentUrl(CurrentAttachment)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/50">
+                    <i
+                        class="fa-solid fa-arrow-up-right-from-square">
+                    </i>
+                    @DashboardLocalizer["AttachmentPreviewModal_OpenInNewTab"]
+                </a>
+            }
+            else
+            {
+                <a
+                    href="@GetAttachmentDownloadUrl(CurrentAttachment)"
+                    download="@CurrentAttachment.OriginalFileName"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-blue-50 px-3 text-xs font-medium text-blue-600 transition hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50">
+                    <i
+                        class="fa-solid fa-download">
+                    </i>
+                    @DashboardLocalizer["AttachmentPreviewModal_Download"]
+                </a>
+
+                <a
+                    href="@GetAttachmentUrl(CurrentAttachment)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/50">
+                    <i
+                        class="fa-solid fa-arrow-up-right-from-square">
+                    </i>
+                    @DashboardLocalizer["AttachmentPreviewModal_OpenInNewTab"]
+                </a>
+            }
+        </AppModalFooter>
+    </div>
+}

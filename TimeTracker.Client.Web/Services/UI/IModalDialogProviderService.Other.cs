@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using TimeTracker.Api.Shared.Dto.Entity;
 using TimeTracker.Client.Core.Services.UI.Modal;
 using TimeTracker.Client.Web.Ui.Pages.Dashboard.Workspace.Settings.Components.Integrations;
 
@@ -19,4 +20,6 @@ public partial interface IModalDialogProviderService
     Task<AppModalResult> ShowIntegrationHelpModal(IntegrationHelpInfo helpInfo, Action<AppModalResult>? onClose = null);
 
     Task<AppModalResult> ShowEmojiPickerModal(EventCallback<string>? onEmojiSelected = null, Action<AppModalResult>? onClose = null);
+
+    Task<AppModalResult> ShowAttachmentPreviewModal(IReadOnlyList<StoredFileDto> files, int initialIndex = 0, Action<AppModalResult>? onClose = null);
 }

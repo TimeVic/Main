@@ -1,4 +1,4 @@
-﻿using Fluxor;
+using Fluxor;
 using Microsoft.AspNetCore.Components;
 using TimeTracker.Api.Shared.Dto.Entity;
 using TimeTracker.Business.Common.Constants.Storage;
@@ -51,6 +51,16 @@ public class UrlService
     public string GetStorageFileUrl(Guid fileId)
     {
         return ToApiAbsoluteUrl($"dashboard/storage/file/{fileId}");
+    }
+
+    public string GetStorageFileDownloadUrl(StoredFileDto file)
+    {
+        return GetStorageFileDownloadUrl(file.Id);
+    }
+
+    public string GetStorageFileDownloadUrl(Guid fileId)
+    {
+        return ToApiAbsoluteUrl($"dashboard/storage/file/{fileId}?isDownload=true");
     }
 
     public string GetStorageImageUrl(StoredFileDto file, StorageImageSize imageSize)

@@ -1,4 +1,4 @@
-﻿using Api.Requests.Abstractions;
+using Api.Requests.Abstractions;
 using AspNetCore.ApiControllers.Abstractions;
 using AutoMapper;
 using TimeTracker.Api.Dto.RequestsAndResponses.Storage;
@@ -47,7 +47,16 @@ namespace TimeTracker.Api.Controllers.Dashboard.Storage.Actions
             var (file, fileStream, mimeType) = await _fileStorage.GetFileStream(user, request.FileId, request.ImageSize);
             SetUpImageFileHeaders(file);
             fileStream.PrepareToCopy();
-            return new FileResponse(fileStream, mimeType);
+            var response = new FileResponse(fileStream, mimeType);
+            if (request.IsDownload)
+            {
+                var safeFileName = Path.GetFileName(file.OriginalFileName);
+                response.FileDownloadName = string.IsNullOrWhiteSpace(safeFileName)
+                    ? file.Id.ToString()
+                    : safeFileName;
+            }
+
+            return response;
         }
         
         private void SetUpImageFileHeaders(StoredFileEntity file)
