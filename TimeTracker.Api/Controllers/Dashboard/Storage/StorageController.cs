@@ -1,4 +1,4 @@
-﻿using Api.Requests.Abstractions;
+using Api.Requests.Abstractions;
 using AspNetCore.ApiControllers.Abstractions;
 using AspNetCore.ApiControllers.Extensions;
 using Autofac;
@@ -40,13 +40,17 @@ public class StorageController(ILifetimeScope scope) : MainApiControllerBase(sco
     [HttpGet("file/{FileId:Guid}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public Task<IActionResult> GetFile([FromRoute] Guid fileId, [FromQuery] StorageImageSize? imageSize)
+    public Task<IActionResult> GetFile(
+        [FromRoute] Guid fileId,
+        [FromQuery] StorageImageSize? imageSize,
+        [FromQuery] bool isDownload = false)
         => this.RequestAsync()
             .For<FileResponse>()
             .With(new GetFileRequest()
             {
                 FileId = fileId,
-                ImageSize = imageSize
+                ImageSize = imageSize,
+                IsDownload = isDownload
             });
     
     [HttpPost("delete")]

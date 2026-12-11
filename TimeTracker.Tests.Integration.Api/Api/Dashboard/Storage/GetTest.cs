@@ -89,4 +89,88 @@ public class GetTest: BaseTest
         var error = await response.GetJsonResponseAsync<object>();
         Assert.Equal(new HasNoAccessException().GetTypeName(), error.ErrorCode);
     }
+
+    [Fact]
+    public async Task ShouldReturnAttachmentContentDispositionWhenIsDownloadTrue()
+    {
+        var response = await GetRequestAsync(
+            string.Format(Url, _uploadedFile.Id),
+            _jwtToken,
+            new Dictionary<string, string>
+            {
+                { "isDownload", "true" }
+            }
+        );
+        await response.EnsureSuccessStatusCodeWithoutError();
+
+        var contentDisposition = response.Content.Headers.ContentDisposition;
+        Assert.NotNull(contentDisposition);
+        Assert.Equal("attachment", contentDisposition.DispositionType);
+        var downloadFileName = contentDisposition.FileNameStar ?? contentDisposition.FileName?.Trim('"');
+        Assert.Equal(_uploadedFile.OriginalFileName, downloadFileName);
+
+        var fileContent = await response.Content.ReadAsStringAsync();
+        Assert.NotEmpty(fileContent);
+    }
+
+    [Fact]
+    public async Task ShouldNotReturnAttachmentContentDispositionByDefault()
+    {
+        var response = await GetRequestAsync(
+            string.Format(Url, _uploadedFile.Id),
+            _jwtToken
+        );
+        await response.EnsureSuccessStatusCodeWithoutError();
+
+        var contentDisposition = response.Content.Headers.ContentDisposition;
+        Assert.NotEqual("attachment", contentDisposition?.DispositionType);
+    }
+
+    [Fact]
+    public async Task NonAuthorizedCanNotDownloadWithIsDownloadTrue()
+    {
+        var response = await GetRequestAsAnonymousAsync(
+            string.Format(Url, _uploadedFile.Id),
+            new Dictionary<string, string>
+            {
+                { "isDownload", "true" }
+            }
+        );
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ShouldNotDownloadWithIsDownloadTrueIfHasNotAccess()
+    {
+        var (otherToken, user2, otherWorkspace) = await UserSeeder.CreateAuthorizedAsync();
+        _ = await _taskSeeder.CreateAsync(user: user2);
+
+        var response = await GetRequestAsync(
+            string.Format(Url, _uploadedFile.Id),
+            otherToken,
+            new Dictionary<string, string>
+            {
+                { "isDownload", "true" }
+            }
+        );
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var error = await response.GetJsonResponseAsync<object>();
+        Assert.Equal(new HasNoAccessException().GetTypeName(), error.ErrorCode);
+    }
+
+    [Fact]
+    public async Task ShouldReturnNotFoundWhenDownloadingMissingFile()
+    {
+        var response = await GetRequestAsync(
+            string.Format(Url, Guid.NewGuid()),
+            _jwtToken,
+            new Dictionary<string, string>
+            {
+                { "isDownload", "true" }
+            }
+        );
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var error = await response.GetJsonResponseAsync<object>();
+        Assert.Equal(new RecordNotFoundException().GetTypeName(), error.ErrorCode);
+    }
 }

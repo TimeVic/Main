@@ -13,16 +13,21 @@
         <div class="@ListClass">
             @foreach (var attachment in Files)
             {
-                <div class="@PreviewItemClass group hover:border-blue-400 hover:shadow-sm">
-                    <a
-                        href="@GetAttachmentUrl(attachment)"
-                        target="_blank"
-                        class="flex h-full w-full items-center justify-center"
-                        title="@attachment.Name">
+                <div
+                    class="@PreviewItemClass group hover:border-blue-400 hover:shadow-sm">
+                    <button
+                        type="button"
+                        class="flex h-full w-full cursor-pointer items-center justify-center disabled:cursor-not-allowed"
+                        title="@attachment.Name"
+                        aria-label="@($"{DashboardLocalizer["AttachmentsBlock_OpenPreview"]}: {attachment.Name}")"
+                        disabled="@IsAttachmentDeleting(attachment)"
+                        @onclick="@(() => OnOpenAttachmentPreview(attachment))">
                         @if (IsAttachmentDeleting(attachment))
                         {
-                            <div class="absolute inset-0 z-10 flex items-center justify-center bg-white/75">
-                                <AppSpinner Size="ComponentSize.Medium" />
+                            <div
+                                class="absolute inset-0 z-10 flex items-center justify-center bg-white/75">
+                                <AppSpinner
+                                    Size="ComponentSize.Medium" />
                             </div>
                         }
                         @if (IsImageAttachment(attachment))
@@ -34,54 +39,77 @@
                         }
                         else
                         {
-                            <div class="flex h-16 w-14 items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-semibold uppercase text-slate-600 group-hover:border-blue-300 group-hover:text-blue-600">
+                            <div
+                                class="flex h-16 w-14 items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-semibold uppercase text-slate-600 group-hover:border-blue-300 group-hover:text-blue-600">
                                 @GetAttachmentExtension(attachment)
                             </div>
                         }
-                    </a>
-                    @if (IsImageAttachment(attachment) || AllowDelete)
-                    {
-                        <div class="absolute right-2 top-2 z-20 flex gap-1 opacity-0 transition focus-within:opacity-100 group-hover:opacity-100">
-                            @if (IsImageAttachment(attachment))
-                            {
-                                <button
-                                    type="button"
-                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/80 bg-white/90 text-slate-500 shadow-sm transition hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-70"
-                                    title="@DashboardLocalizer["AttachmentsBlock_CopyImage"]"
-                                    aria-label="@DashboardLocalizer["AttachmentsBlock_CopyImage"]"
-                                    disabled="@IsAttachmentCopying(attachment)"
-                                    @onclick="@(() => OnCopyImage(attachment))">
-                                    @if (IsAttachmentCopying(attachment))
-                                    {
-                                        <AppSpinner Size="ComponentSize.Small" />
-                                    }
-                                    else
-                                    {
-                                        <i class="fa-regular fa-copy text-sm"></i>
-                                    }
-                                </button>
-                            }
-                            @if (AllowDelete)
-                            {
-                                <button
-                                    type="button"
-                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/80 bg-white/90 text-slate-500 shadow-sm transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-70"
-                                    title="@DashboardLocalizer["AttachmentsBlock_DeleteAttachment"]"
-                                    aria-label="@DashboardLocalizer["AttachmentsBlock_DeleteAttachment"]"
-                                    disabled="@IsAttachmentDeleting(attachment)"
-                                    @onclick="@(() => OnDeleteAttachment(attachment))">
-                                    @if (IsAttachmentDeleting(attachment))
-                                    {
-                                        <AppSpinner Size="ComponentSize.Small" />
-                                    }
-                                    else
-                                    {
-                                        <i class="fa-regular fa-trash-can text-sm"></i>
-                                    }
-                                </button>
-                            }
-                        </div>
-                    }
+                    </button>
+                    <div
+                        class="absolute right-2 top-2 z-20 flex gap-1 opacity-0 transition focus-within:opacity-100 group-hover:opacity-100">
+                        @if (IsImageAttachment(attachment))
+                        {
+                            <button
+                                type="button"
+                                class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/80 bg-white/90 text-slate-500 shadow-sm transition hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-70"
+                                title="@DashboardLocalizer["AttachmentsBlock_CopyImage"]"
+                                aria-label="@DashboardLocalizer["AttachmentsBlock_CopyImage"]"
+                                disabled="@IsAttachmentCopying(attachment)"
+                                @onclick="@(() => OnCopyImage(attachment))"
+                                @onclick:stopPropagation="true">
+                                @if (IsAttachmentCopying(attachment))
+                                {
+                                    <AppSpinner
+                                        Size="ComponentSize.Small" />
+                                }
+                                else
+                                {
+                                    <i
+                                        class="fa-regular fa-copy text-sm">
+                                    </i>
+                                }
+                            </button>
+                        }
+                        else
+                        {
+                            <a
+                                href="@GetAttachmentDownloadUrl(attachment)"
+                                download="@attachment.OriginalFileName"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/80 bg-white/90 text-slate-500 shadow-sm transition hover:bg-blue-50 hover:text-blue-600"
+                                title="@DashboardLocalizer["AttachmentsBlock_Download"]"
+                                aria-label="@DashboardLocalizer["AttachmentsBlock_Download"]"
+                                @onclick:stopPropagation="true">
+                                <i
+                                    class="fa-solid fa-download text-sm">
+                                </i>
+                            </a>
+                        }
+                        @if (AllowDelete)
+                        {
+                            <button
+                                type="button"
+                                class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/80 bg-white/90 text-slate-500 shadow-sm transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-70"
+                                title="@DashboardLocalizer["AttachmentsBlock_DeleteAttachment"]"
+                                aria-label="@DashboardLocalizer["AttachmentsBlock_DeleteAttachment"]"
+                                disabled="@IsAttachmentDeleting(attachment)"
+                                @onclick="@(() => OnDeleteAttachment(attachment))"
+                                @onclick:stopPropagation="true">
+                                @if (IsAttachmentDeleting(attachment))
+                                {
+                                    <AppSpinner
+                                        Size="ComponentSize.Small" />
+                                }
+                                else
+                                {
+                                    <i
+                                        class="fa-regular fa-trash-can text-sm">
+                                    </i>
+                                }
+                            </button>
+                        }
+                    </div>
                 </div>
             }
             @foreach (var attachment in UploadingFiles)

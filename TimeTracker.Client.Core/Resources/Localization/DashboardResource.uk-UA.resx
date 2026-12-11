@@ -500,6 +500,15 @@
   <data name="AttachmentsBlock_CopyImage" xml:space="preserve"><value>Скопіювати оригінал зображення</value></data>
   <data name="AttachmentsBlock_ImageCopied" xml:space="preserve"><value>Зображення скопійовано в буфер обміну</value></data>
   <data name="AttachmentsBlock_ImageCopyError" xml:space="preserve"><value>Не вдалося скопіювати зображення в буфер обміну</value></data>
+  <data name="AttachmentsBlock_Download" xml:space="preserve"><value>Завантажити</value></data>
+  <data name="AttachmentsBlock_OpenPreview" xml:space="preserve"><value>Переглянути вкладення</value></data>
+  <data name="AttachmentPreviewModal_CopyImage" xml:space="preserve"><value>Копіювати зображення</value></data>
+  <data name="AttachmentPreviewModal_Download" xml:space="preserve"><value>Завантажити</value></data>
+  <data name="AttachmentPreviewModal_OpenInNewTab" xml:space="preserve"><value>Відкрити в новій вкладці</value></data>
+  <data name="AttachmentPreviewModal_Previous" xml:space="preserve"><value>Попереднє вкладення</value></data>
+  <data name="AttachmentPreviewModal_Next" xml:space="preserve"><value>Наступне вкладення</value></data>
+  <data name="AttachmentPreviewModal_ImageLoadError" xml:space="preserve"><value>Не вдалося завантажити попередній перегляд зображення.</value></data>
+  <data name="AttachmentPreviewModal_NoPreviewAvailable" xml:space="preserve"><value>Попередній перегляд недоступний для цього типу файлу.</value></data>
   <data name="FileUploader_Uploading" xml:space="preserve"><value>Завантаження...</value></data>
   <data name="FileUploader_SelectFiles" xml:space="preserve"><value>Вибрати файли</value></data>
   <data name="ProjectsDropDown_AddFirstClient" xml:space="preserve"><value>Додати першого клієнта</value></data>

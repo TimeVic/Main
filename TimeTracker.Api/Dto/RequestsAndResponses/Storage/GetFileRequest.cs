@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using Api.Requests.Abstractions;
 using AspNetCore.ApiControllers.Abstractions;
 using Microsoft.AspNetCore.Mvc;
@@ -12,4 +12,6 @@ public class GetFileRequest: IRequest<FileResponse>
     public Guid FileId { get; set; }
 
     public StorageImageSize? ImageSize { get; set; }
+
+    public bool IsDownload { get; set; }
 }

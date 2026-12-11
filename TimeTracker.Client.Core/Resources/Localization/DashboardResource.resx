@@ -500,6 +500,15 @@
   <data name="AttachmentsBlock_CopyImage" xml:space="preserve"><value>Copy original image</value></data>
   <data name="AttachmentsBlock_ImageCopied" xml:space="preserve"><value>Image copied to clipboard</value></data>
   <data name="AttachmentsBlock_ImageCopyError" xml:space="preserve"><value>Unable to copy image to clipboard</value></data>
+  <data name="AttachmentsBlock_Download" xml:space="preserve"><value>Download</value></data>
+  <data name="AttachmentsBlock_OpenPreview" xml:space="preserve"><value>Preview attachment</value></data>
+  <data name="AttachmentPreviewModal_CopyImage" xml:space="preserve"><value>Copy image</value></data>
+  <data name="AttachmentPreviewModal_Download" xml:space="preserve"><value>Download</value></data>
+  <data name="AttachmentPreviewModal_OpenInNewTab" xml:space="preserve"><value>Open in new tab</value></data>
+  <data name="AttachmentPreviewModal_Previous" xml:space="preserve"><value>Previous attachment</value></data>
+  <data name="AttachmentPreviewModal_Next" xml:space="preserve"><value>Next attachment</value></data>
+  <data name="AttachmentPreviewModal_ImageLoadError" xml:space="preserve"><value>Unable to load image preview.</value></data>
+  <data name="AttachmentPreviewModal_NoPreviewAvailable" xml:space="preserve"><value>Preview is not available for this file type.</value></data>
   <data name="FileUploader_Uploading" xml:space="preserve"><value>Uploading...</value></data>
   <data name="FileUploader_SelectFiles" xml:space="preserve"><value>Select files</value></data>
   <data name="ProjectsDropDown_AddFirstClient" xml:space="preserve"><value>Add first client</value></data>

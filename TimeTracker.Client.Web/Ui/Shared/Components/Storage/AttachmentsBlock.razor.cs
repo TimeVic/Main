@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using TimeTracker.Api.Shared.Dto.Entity;
 using TimeTracker.Business.Common.Constants.Storage;
+using TimeTracker.Client.Core.Core.Helpers;
 using TimeTracker.Client.Web.Services.UI;
 
 namespace TimeTracker.Client.Web.Ui.Shared.Components.Storage;
@@ -46,6 +47,9 @@ public partial class AttachmentsBlock
     public UrlService _urlService { get; set; } = default!;
 
     [Inject]
+    public IModalDialogProviderService _modalDialogProviderService { get; set; } = default!;
+
+    [Inject]
     public ILogger<AttachmentsBlock> _logger { get; set; } = default!;
 
     private readonly HashSet<Guid> _deletingAttachmentIds = new();
@@ -58,18 +62,7 @@ public partial class AttachmentsBlock
 
     private bool IsImageAttachment(StoredFileDto attachment)
     {
-        return IsImageAttachment(attachment.MimeType, attachment.OriginalFileName);
-    }
-
-    private bool IsImageAttachment(string? mimeType, string? fileName)
-    {
-        if (!string.IsNullOrWhiteSpace(mimeType) && mimeType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        var extension = GetExtension(fileName);
-        return extension is "jpg" or "jpeg" or "png" or "gif" or "bmp" or "webp" or "svg";
+        return StoredFileHelper.IsImage(attachment);
     }
 
     private bool IsAttachmentDeleting(StoredFileDto attachment)
@@ -84,7 +77,24 @@ public partial class AttachmentsBlock
 
     private string GetUploadingAttachmentExtension(UploadingAttachment attachment)
     {
-        return GetExtension(attachment.FileName).ToUpperInvariant();
+        return StoredFileHelper.GetExtensionLabel(attachment.FileName);
+    }
+
+    private async Task OnOpenAttachmentPreview(StoredFileDto attachment)
+    {
+        if (IsAttachmentDeleting(attachment))
+        {
+            return;
+        }
+
+        var filesList = Files.ToList();
+        var index = filesList.FindIndex(item => item.Id == attachment.Id);
+        if (index < 0)
+        {
+            return;
+        }
+
+        await _modalDialogProviderService.ShowAttachmentPreviewModal(filesList, index);
     }
 
     private async Task OnDeleteAttachment(StoredFileDto attachment)
@@ -154,10 +164,15 @@ public partial class AttachmentsBlock
         return _urlService.GetStorageFileUrl(attachment);
     }
 
+    private string GetAttachmentDownloadUrl(StoredFileDto attachment)
+    {
+        return _urlService.GetStorageFileDownloadUrl(attachment);
+    }
+
     private string GetAttachmentPreviewUrl(StoredFileDto attachment)
     {
         // SVG is vector graphics and does not require cropped variants; return original URL
-        if (IsSvgAttachment(attachment))
+        if (StoredFileHelper.IsSvg(attachment))
         {
             return GetAttachmentUrl(attachment);
         }
@@ -165,33 +180,9 @@ public partial class AttachmentsBlock
         return _urlService.GetStorageImageUrl(attachment, StorageImageSize.S_256);
     }
 
-    private bool IsSvgAttachment(StoredFileDto attachment)
-    {
-        if (string.Equals(attachment.MimeType, "image/svg+xml", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        var extension = !string.IsNullOrWhiteSpace(attachment.Extension)
-            ? attachment.Extension.TrimStart('.').ToLowerInvariant()
-            : GetExtension(attachment.OriginalFileName);
-        return extension == "svg";
-    }
-
     private string GetAttachmentExtension(StoredFileDto attachment)
     {
-        if (!string.IsNullOrWhiteSpace(attachment.Extension))
-        {
-            return attachment.Extension.TrimStart('.').ToUpperInvariant();
-        }
-
-        return GetExtension(attachment.OriginalFileName).ToUpperInvariant();
-    }
-
-    private string GetExtension(string? fileName)
-    {
-        var extension = Path.GetExtension(fileName ?? string.Empty).TrimStart('.');
-        return string.IsNullOrWhiteSpace(extension) ? "FILE" : extension.ToLowerInvariant();
+        return StoredFileHelper.GetExtensionLabel(attachment);
     }
 
 }
